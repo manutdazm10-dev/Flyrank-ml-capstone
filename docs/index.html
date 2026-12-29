@@ -1,1 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Refresh / Content Opportunity Scoring — FlyRank ML Capstone</title>
+  <style>
+    :root { --bg:#fafafa; --fg:#18181b; --muted:#52525b; --accent:#2563eb; --card:#ffffff; --border:#e4e4e7; }
+    body { font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--fg); max-width:860px; margin:0 auto; padding:2rem 1.25rem; line-height:1.65; }
+    h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; line-height:1.25; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.25rem; margin:1.25rem 0; }
+    table { width:100%; border-collapse:collapse; font-size:0.95rem; }
+    th, td { border-bottom:1px solid var(--border); padding:0.55rem; text-align:left; }
+    .muted { color:var(--muted); font-size:0.9rem; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Refresh / Content Opportunity Scoring</h1>
+    <p class="muted">FlyRank ML Internship Capstone · Reproducible Search Intelligence Study</p>
+  </header>
 
+  <section class="card">
+    <h2>Abstract</h2>
+    <p>
+      This study evaluates whether leakage-safe historical search performance signals can prioritize content pages likely to experience near-term impression decay. Using aggregated daily search metrics from the FlyRank ML Internship warehouse, we construct two non-overlapping 30-day feature windows and a separate future 30-day label window. We compare a naive impression-ratio decay baseline against a Histogram Gradient Boosting classifier under client-grouped cross-validation (GroupKFold) to prevent cross-client leakage. Results from the executed pipeline are loaded below alongside deterministic reason codes for decision support. Findings are directional and observational rather than causal proof of search ranking algorithm behavior.
+    </p>
+  </section>
+
+  <section>
+    <h2>1. Introduction &amp; Problem Statement</h2>
+    <p>Content teams cannot manually audit every published page each month. This work supports a single operational decision: ranking existing pages by estimated near-term decay risk so editors review high-priority candidates first.</p>
+  </section>
+
+  <section>
+    <h2>2. Data</h2>
+    <p>Built on the gated FlyRank ML Internship warehouse (<code>FlyRank/internship-warehouse</code>) queried directly via DuckDB over <code>hf://</code>. Public artifacts exclude all client names, domains, URLs, private queries, tokens, and raw exports. Pages with fewer than 50 recent 30-day impressions are excluded to avoid sparse-denominator noise.</p>
+  </section>
+
+  <section>
+    <h2>3. Methodology</h2>
+    <ul>
+      <li><strong>Windows:</strong> 60-day historical feature period split into <code>prev_30d</code> and <code>recent_30d</code>; separate future 30-day label window.</li>
+      <li><strong>Label:</strong> Binary indicator <code>target_decay = 1</code> when future 30-day impressions fall below 80% of recent 30-day impressions.</li>
+      <li><strong>Baseline:</strong> Rank purely by inverse <code>imp_ratio_30d_prev30d</code>.</li>
+      <li><strong>Validation &amp; Leakage Control:</strong> <code>GroupKFold</code> grouped by anonymized <code>client_group</code> plus explicit forbidden-column assertions in <code>pytest</code>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>4. Results (Model vs. Baseline)</h2>
+    <p class="muted" id="meta-line">Run the pipeline to populate <code>docs/metrics.json</code> with verified metrics.</p>
+    <table>
+      <thead><tr><th>Model</th><th>PR-AUC</th><th>ROC-AUC</th></tr></thead>
+      <tbody id="metrics-body">
+        <tr><td>Naive Ratio Baseline</td><td>—</td><td>—</td></tr>
+        <tr><td>HistGradientBoostingClassifier</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>5. Limitations &amp; Honest Framing</h2>
+    <p>All scores are observed, directional decision-support signals derived from historical windows. They do not establish causal refresh impact or reverse-engineer search ranking algorithms.</p>
+  </section>
+
+  <section class="card">
+    <h2>6. Ranked Recommendations</h2>
+    <table>
+      <thead><tr><th>Rank</th><th>Anonymized ID</th><th>Score</th><th>Reason Codes</th></tr></thead>
+      <tbody id="recs-body">
+        <tr><td colspan="4" class="muted">Populated automatically from <code>docs/metrics.json</code>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>7. Reproducibility</h2>
+    <p>Full source code, leakage tests, and notebooks live in the repository under <code>src/refresh_engine/</code>, <code>tests/</code>, and <code>work/</code>.</p>
+  </section>
+
+  <footer>
+    <p class="muted">Acknowledgments &amp; data credit: Built on the FlyRank ML Internship dataset (<a href="https://flyrank.ai" target="_blank" rel="noopener">https://flyrank.ai</a>).</p>
+  </footer>
+
+  <script>
+    fetch("metrics.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d) return;
+        document.getElementById("meta-line").textContent =
+          `Rows: ${d.n_rows} | Client groups: ${d.n_client_groups} | Positive decay rate: ${(d.positive_rate * 100).toFixed(1)}%`;
+        document.getElementById("metrics-body").innerHTML =
+          `<tr><td>Naive Ratio Baseline</td><td>${d.baseline_pr_auc}</td><td>${d.baseline_roc_auc}</td></tr>
+           <tr><td>HistGradientBoostingClassifier</td><td>${d.model_pr_auc}</td><td>${d.model_roc_auc}</td></tr>`;
+        document.getElementById("recs-body").innerHTML = d.top_recommendations.slice(0, 10)
+          .map(r => `<tr><td>${r.page_rank}</td><td>${r.content_key}</td><td>${r.refresh_score}</td><td>${r.reason_codes}</td></tr>`)
+          .join("");
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
