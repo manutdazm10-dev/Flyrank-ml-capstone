@@ -1,0 +1,263 @@
+{
+  "n_rows": 388474,
+  "n_client_groups": 66,
+  "positive_rate": 0.1775,
+  "baseline_pr_auc": 0.1129,
+  "baseline_roc_auc": 0.2079,
+  "model_pr_auc": 0.6392,
+  "model_roc_auc": 0.931,
+  "top_recommendations": [
+    {
+      "content_key": "page_001",
+      "imp_recent_30d": 9395.0,
+      "imp_ratio_30d_prev30d": 0.6340261843703604,
+      "ctr_delta_30d": 0.0009118406759151356,
+      "pos_drift_30d": -3.378120615503807,
+      "refresh_score": 0.8914,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 1
+    },
+    {
+      "content_key": "page_002",
+      "imp_recent_30d": 7982.0,
+      "imp_ratio_30d_prev30d": 0.8971563448353378,
+      "ctr_delta_30d": 0.00012528188423953897,
+      "pos_drift_30d": 8.615482760928813,
+      "refresh_score": 0.8904,
+      "reason_codes": "RANK_POSITION_DROP",
+      "page_rank": 2
+    },
+    {
+      "content_key": "page_003",
+      "imp_recent_30d": 9959.0,
+      "imp_ratio_30d_prev30d": 0.35397192109472186,
+      "ctr_delta_30d": -0.0046872075991394105,
+      "pos_drift_30d": 21.663203252801786,
+      "refresh_score": 0.8894,
+      "reason_codes": "IMPRESSION_DECAY_30D|RANK_POSITION_DROP",
+      "page_rank": 3
+    },
+    {
+      "content_key": "page_004",
+      "imp_recent_30d": 14112.0,
+      "imp_ratio_30d_prev30d": 0.5730296016567182,
+      "ctr_delta_30d": 0.00023728174016185433,
+      "pos_drift_30d": -2.990716829057259,
+      "refresh_score": 0.886,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 4
+    },
+    {
+      "content_key": "page_005",
+      "imp_recent_30d": 10529.0,
+      "imp_ratio_30d_prev30d": 0.4837805550450285,
+      "ctr_delta_30d": 0.0005210925395240902,
+      "pos_drift_30d": -2.909766406814537,
+      "refresh_score": 0.8853,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 5
+    },
+    {
+      "content_key": "page_006",
+      "imp_recent_30d": 6611.0,
+      "imp_ratio_30d_prev30d": 0.4802062904045907,
+      "ctr_delta_30d": -0.000219472604967979,
+      "pos_drift_30d": -5.372744873474737,
+      "refresh_score": 0.8811,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 6
+    },
+    {
+      "content_key": "page_007",
+      "imp_recent_30d": 11064.0,
+      "imp_ratio_30d_prev30d": 0.5426455441659719,
+      "ctr_delta_30d": -0.0009284129040842523,
+      "pos_drift_30d": -4.794559451075994,
+      "refresh_score": 0.8804,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 7
+    },
+    {
+      "content_key": "page_008",
+      "imp_recent_30d": 13161.0,
+      "imp_ratio_30d_prev30d": 0.5117029548989114,
+      "ctr_delta_30d": 0.0011819229324398883,
+      "pos_drift_30d": -3.6129548484379654,
+      "refresh_score": 0.88,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 8
+    },
+    {
+      "content_key": "page_009",
+      "imp_recent_30d": 14319.0,
+      "imp_ratio_30d_prev30d": 0.513041920458617,
+      "ctr_delta_30d": 0.0013354133882743282,
+      "pos_drift_30d": -2.600214445004088,
+      "refresh_score": 0.88,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 9
+    },
+    {
+      "content_key": "page_010",
+      "imp_recent_30d": 10465.0,
+      "imp_ratio_30d_prev30d": 0.5318932655654384,
+      "ctr_delta_30d": -0.0010957563512670966,
+      "pos_drift_30d": 25.171491989075964,
+      "refresh_score": 0.8785,
+      "reason_codes": "IMPRESSION_DECAY_30D|RANK_POSITION_DROP",
+      "page_rank": 10
+    },
+    {
+      "content_key": "page_011",
+      "imp_recent_30d": 5245.0,
+      "imp_ratio_30d_prev30d": 0.4708258527827648,
+      "ctr_delta_30d": -0.0007871906731725352,
+      "pos_drift_30d": -8.174585838008204,
+      "refresh_score": 0.8783,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 11
+    },
+    {
+      "content_key": "page_012",
+      "imp_recent_30d": 7510.0,
+      "imp_ratio_30d_prev30d": 2.270253929866989,
+      "ctr_delta_30d": 0.0,
+      "pos_drift_30d": 40.38351329124949,
+      "refresh_score": 0.8776,
+      "reason_codes": "RANK_POSITION_DROP",
+      "page_rank": 12
+    },
+    {
+      "content_key": "page_013",
+      "imp_recent_30d": 7901.0,
+      "imp_ratio_30d_prev30d": 0.5085280298641951,
+      "ctr_delta_30d": 0.00022938657676087933,
+      "pos_drift_30d": -3.6247245285829663,
+      "refresh_score": 0.8762,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 13
+    },
+    {
+      "content_key": "page_014",
+      "imp_recent_30d": 4249.0,
+      "imp_ratio_30d_prev30d": 0.6261420571765399,
+      "ctr_delta_30d": -0.0001824253372284955,
+      "pos_drift_30d": -4.329696931001475,
+      "refresh_score": 0.876,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 14
+    },
+    {
+      "content_key": "page_015",
+      "imp_recent_30d": 14526.0,
+      "imp_ratio_30d_prev30d": 0.6061592388582875,
+      "ctr_delta_30d": -4.464220770092342e-06,
+      "pos_drift_30d": -7.708739918297056,
+      "refresh_score": 0.876,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 15
+    },
+    {
+      "content_key": "page_016",
+      "imp_recent_30d": 3120.0,
+      "imp_ratio_30d_prev30d": 0.5578401573395315,
+      "ctr_delta_30d": -0.0010859499282528072,
+      "pos_drift_30d": -3.070461745984943,
+      "refresh_score": 0.876,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 16
+    },
+    {
+      "content_key": "page_017",
+      "imp_recent_30d": 12972.0,
+      "imp_ratio_30d_prev30d": 0.6436439416493004,
+      "ctr_delta_30d": 0.0005981922545153474,
+      "pos_drift_30d": -3.50454217291103,
+      "refresh_score": 0.8758,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 17
+    },
+    {
+      "content_key": "page_018",
+      "imp_recent_30d": 2446.0,
+      "imp_ratio_30d_prev30d": 0.40584038493446156,
+      "ctr_delta_30d": -0.001991040318566451,
+      "pos_drift_30d": 21.839569379005884,
+      "refresh_score": 0.8743,
+      "reason_codes": "IMPRESSION_DECAY_30D|RANK_POSITION_DROP",
+      "page_rank": 18
+    },
+    {
+      "content_key": "page_019",
+      "imp_recent_30d": 7065.0,
+      "imp_ratio_30d_prev30d": 0.6204988582469699,
+      "ctr_delta_30d": -6.743981912951278e-05,
+      "pos_drift_30d": -3.43557552199686,
+      "refresh_score": 0.874,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 19
+    },
+    {
+      "content_key": "page_020",
+      "imp_recent_30d": 2061.0,
+      "imp_ratio_30d_prev30d": 0.5848467650397275,
+      "ctr_delta_30d": -0.00028376844494892167,
+      "pos_drift_30d": 19.637185191088324,
+      "refresh_score": 0.8705,
+      "reason_codes": "IMPRESSION_DECAY_30D|RANK_POSITION_DROP",
+      "page_rank": 20
+    },
+    {
+      "content_key": "page_021",
+      "imp_recent_30d": 4450.0,
+      "imp_ratio_30d_prev30d": 1.4725347452018531,
+      "ctr_delta_30d": 0.00022471910112359551,
+      "pos_drift_30d": 7.699053929626027,
+      "refresh_score": 0.8698,
+      "reason_codes": "RANK_POSITION_DROP",
+      "page_rank": 21
+    },
+    {
+      "content_key": "page_022",
+      "imp_recent_30d": 12831.0,
+      "imp_ratio_30d_prev30d": 0.64607250755287,
+      "ctr_delta_30d": -0.0001423219492255939,
+      "pos_drift_30d": -3.0769280841845585,
+      "refresh_score": 0.869,
+      "reason_codes": "IMPRESSION_DECAY_30D",
+      "page_rank": 22
+    },
+    {
+      "content_key": "page_023",
+      "imp_recent_30d": 2931.0,
+      "imp_ratio_30d_prev30d": 0.36310703666997024,
+      "ctr_delta_30d": 0.00043459089957695654,
+      "pos_drift_30d": 18.493346421307386,
+      "refresh_score": 0.8683,
+      "reason_codes": "IMPRESSION_DECAY_30D|RANK_POSITION_DROP",
+      "page_rank": 23
+    },
+    {
+      "content_key": "page_024",
+      "imp_recent_30d": 29788.0,
+      "imp_ratio_30d_prev30d": 0.3811693047895686,
+      "ctr_delta_30d": -0.00018727632127218225,
+      "pos_drift_30d": 7.393543291876389,
+      "refresh_score": 0.8682,
+      "reason_codes": "IMPRESSION_DECAY_30D|RANK_POSITION_DROP",
+      "page_rank": 24
+    },
+    {
+      "content_key": "page_025",
+      "imp_recent_30d": 3386.0,
+      "imp_ratio_30d_prev30d": 2.7708674304418985,
+      "ctr_delta_30d": 0.0,
+      "pos_drift_30d": 9.876787820548277,
+      "refresh_score": 0.868,
+      "reason_codes": "RANK_POSITION_DROP",
+      "page_rank": 25
+    }
+  ],
+  "data_source": "flyrank_warehouse",
+  "cutoff_date": "2026-05-01"
+}

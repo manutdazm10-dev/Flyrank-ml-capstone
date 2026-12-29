@@ -30,58 +30,46 @@ def load_refresh_panel(
 ) -> pd.DataFrame:
     """
     Aggregate daily performance into two strictly non-overlapping windows:
-    - Feature window: [cutoff_date - 60d, cutoff_date)
-      split into prev_30d and recent_30d for ratio/delta signals
-    - Label window:   [cutoff_date, cutoff_date + 30d)
-      used ONLY to compute the future decay target (never as a feature)
+      - Feature window: [cutoff_date - 60d, cutoff_date)
+        split into prev_30d and recent_30d for ratio/delta signals
+      - Label window:   [cutoff_date, cutoff_date + 30d)
+        used ONLY to compute the future decay target (never as a feature)
     """
     query = f"""
     WITH base AS (
         SELECT
-            CAST(p.client_id AS VARCHAR) AS client_group,
-            CAST(p.content_id AS VARCHAR) AS content_key,
-            CAST(p.date AS DATE) AS dt,
-            COALESCE(p.impressions, 0) AS impressions,
-            COALESCE(p.clicks, 0) AS clicks,
-            COALESCE(p.avg_position, 0.0) AS avg_position
-        FROM read_parquet('{warehouse_base}/fact_content_daily_performance/*.parquet') p
-        WHERE CAST(p.date AS DATE) >= CAST('{cutoff_date}' AS DATE) - INTERVAL 60 DAY
-          AND CAST(p.date AS DATE) <  CAST('{cutoff_date}' AS DATE) + INTERVAL 30 DAY
+            CAST(p.client_hash_id AS VARCHAR) AS client_group,
+            CAST(p.content_hash_id AS VARCHAR) AS content_key,
+            CAST(p.report_date AS DATE) AS dt,
+            COALESCE(p.gsc_impressions, 0) AS impressions,
+            COALESCE(p.gsc_clicks, 0) AS clicks,
+            COALESCE(p.gsc_avg_position, 0.0) AS avg_position
+        FROM read_parquet(
+            '{warehouse_base}/fact_content_daily_performance/**/*.parquet',
+            hive_partitioning=true,
+            union_by_name=true
+        ) p
+        WHERE CAST(p.report_date AS DATE) >= CAST('{cutoff_date}' AS DATE) - INTERVAL 60 DAY
+          AND CAST(p.report_date AS DATE) <  CAST('{cutoff_date}' AS DATE) + INTERVAL 30 DAY
     ),
     agg AS (
         SELECT
             client_group,
             content_key,
-            -- Previous 30d feature window
             SUM(CASE WHEN dt <  CAST('{cutoff_date}' AS DATE) - INTERVAL 30 DAY THEN impressions ELSE 0 END) AS imp_prev_30d,
             SUM(CASE WHEN dt <  CAST('{cutoff_date}' AS DATE) - INTERVAL 30 DAY THEN clicks ELSE 0 END)      AS clk_prev_30d,
             AVG(CASE WHEN dt <  CAST('{cutoff_date}' AS DATE) - INTERVAL 30 DAY THEN avg_position END)       AS pos_prev_30d,
-            -- Recent 30d feature window
             SUM(CASE WHEN dt >= CAST('{cutoff_date}' AS DATE) - INTERVAL 30 DAY
-                      AND dt <  CAST('{cutoff_date}' AS DATE) THEN impressions ELSE 0 END) AS imp_recent_30d,
+                     AND  dt <  CAST('{cutoff_date}' AS DATE) THEN impressions ELSE 0 END)                 AS imp_recent_30d,
             SUM(CASE WHEN dt >= CAST('{cutoff_date}' AS DATE) - INTERVAL 30 DAY
-                      AND dt <  CAST('{cutoff_date}' AS DATE) THEN clicks ELSE 0 END)      AS clk_recent_30d,
+                     AND  dt <  CAST('{cutoff_date}' AS DATE) THEN clicks ELSE 0 END)                      AS clk_recent_30d,
             AVG(CASE WHEN dt >= CAST('{cutoff_date}' AS DATE) - INTERVAL 30 DAY
-                      AND dt <  CAST('{cutoff_date}' AS DATE) THEN avg_position END)       AS pos_recent_30d,
-            -- Future 30d label window (TARGET ONLY)
-            SUM(CASE WHEN dt >= CAST('{cutoff_date}' AS DATE) THEN impressions ELSE 0 END) AS imp_future_30d,
-            SUM(CASE WHEN dt >= CAST('{cutoff_date}' AS DATE) THEN clicks ELSE 0 END)      AS clk_future_30d
+                     AND  dt <  CAST('{cutoff_date}' AS DATE) THEN avg_position END)                       AS pos_recent_30d,
+            SUM(CASE WHEN dt >= CAST('{cutoff_date}' AS DATE) THEN impressions ELSE 0 END)                 AS imp_next_30d,
+            SUM(CASE WHEN dt >= CAST('{cutoff_date}' AS DATE) THEN clicks ELSE 0 END)                      AS clk_next_30d
         FROM base
-        GROUP BY 1, 2
+        GROUP BY client_group, content_key
     )
-    SELECT
-        *,
-        CASE WHEN imp_prev_30d > 0 THEN clk_prev_30d * 1.0 / imp_prev_30d ELSE 0.0 END AS ctr_prev_30d,
-        CASE WHEN imp_recent_30d > 0 THEN clk_recent_30d * 1.0 / imp_recent_30d ELSE 0.0 END AS ctr_recent_30d,
-        (imp_recent_30d + 1.0) / (imp_prev_30d + 1.0) AS imp_ratio_30d_prev30d,
-        (CASE WHEN imp_recent_30d > 0 THEN clk_recent_30d * 1.0 / imp_recent_30d ELSE 0.0 END)
-          - (CASE WHEN imp_prev_30d > 0 THEN clk_prev_30d * 1.0 / imp_prev_30d ELSE 0.0 END) AS ctr_delta_30d,
-        COALESCE(pos_recent_30d, 0.0) - COALESCE(pos_prev_30d, 0.0) AS pos_drift_30d,
-        CASE
-            WHEN imp_recent_30d >= 50 AND imp_future_30d < 0.80 * imp_recent_30d THEN 1
-            ELSE 0
-        END AS target_decay
-    FROM agg
-    WHERE imp_recent_30d >= 50
+    SELECT * FROM agg
     """
     return con.execute(query).df()
