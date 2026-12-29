@@ -16,4 +16,8 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = [".."]
+include = ["refresh_engine*"]
+
+[tool.setuptools.package-dir]
+refresh_engine = "../src/refresh_engine"
