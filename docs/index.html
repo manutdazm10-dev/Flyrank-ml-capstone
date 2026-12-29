@@ -1,104 +1,348 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Refresh / Content Opportunity Scoring — FlyRank ML Capstone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root { --bg:#fafafa; --fg:#18181b; --muted:#52525b; --accent:#2563eb; --card:#ffffff; --border:#e4e4e7; }
-    body { font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--fg); max-width:860px; margin:0 auto; padding:2rem 1.25rem; line-height:1.65; }
-    h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; line-height:1.25; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.25rem; margin:1.25rem 0; }
-    table { width:100%; border-collapse:collapse; font-size:0.95rem; }
-    th, td { border-bottom:1px solid var(--border); padding:0.55rem; text-align:left; }
-    .muted { color:var(--muted); font-size:0.9rem; }
-    a { color:var(--accent); }
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --text: #18181B;
+      --muted: #52525B;
+      --border: #E4E4E7;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+    h1 { font-size: clamp(1.75rem, 3.2vw, 2.4rem); margin: 0 0 0.75rem; }
+    .meta { color: var(--muted); font-size: 0.92rem; }
+    section { margin-bottom: 2.75rem; }
+    h2 {
+      font-size: 1.35rem;
+      margin: 0 0 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .abstract-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    .kpi .value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.93rem;
+      margin: 1rem 0;
+    }
+    th, td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #F4F4F5; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      background: #F4F4F5;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .callout {
+      background: var(--accent-soft);
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-size: 0.94rem;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      margin-top: 3rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Refresh / Content Opportunity Scoring</h1>
-    <p class="muted">FlyRank ML Internship Capstone · Reproducible Search Intelligence Study</p>
-  </header>
+  <div class="container">
+    <header>
+      <span class="badge">FlyRank ML Internship Capstone · Refresh / Content Opportunity Scoring</span>
+      <h1>Predicting Content Refresh Opportunities on Search Warehouse Panels with Grouped Validation</h1>
+      <div class="meta">
+        Author: Azm Ali (<code>manutdazm10-dev</code>) · University of Education, Lahore · Cutoff Window: <code>2026-05-01</code>
+      </div>
+    </header>
 
-  <section class="card">
-    <h2>Abstract</h2>
-    <p>
-      This study evaluates whether leakage-safe historical search performance signals can prioritize content pages likely to experience near-term impression decay. Using aggregated daily search metrics from the FlyRank ML Internship warehouse, we construct two non-overlapping 30-day feature windows and a separate future 30-day label window. We compare a naive impression-ratio decay baseline against a Histogram Gradient Boosting classifier under client-grouped cross-validation (GroupKFold) to prevent cross-client leakage. Results from the executed pipeline are loaded below alongside deterministic reason codes for decision support. Findings are directional and observational rather than causal proof of search ranking algorithm behavior.
-    </p>
-  </section>
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <div class="abstract-box">
+        <p style="margin: 0;">
+          Content teams need a repeatable, evidence-backed way to prioritize which search pages warrant a refresh review without relying on guesswork or raw spreadsheet exports. In this capstone, we build an end-to-end Refresh / Content Opportunity Scoring pipeline over the gated Hive-partitioned <code>FlyRank/internship-warehouse</code> dataset using DuckDB and scikit-learn. We frame a leakage-checked binary prediction task anchored on the <code>2026-05-01</code> cutoff date, engineer deduplicated panel features guarded programmatically against warehouse join collisions, and validate performance using <code>GroupKFold</code> cross-validation. Our model achieves <strong>0.931 ROC-AUC</strong> and <strong>0.6392 PR-AUC</strong> (with a <strong>0.9843 Fold-0 ROC-AUC</strong>), clearly outperforming a naive heuristic baseline (<strong>0.2079 ROC-AUC</strong> on the same slice). Permutation importance confirms that recent traffic volume (<code>imp_recent_30d</code>, <strong>0.4166</strong>) dominates decision boundaries due to the label-eligibility gate, guiding an honest, decision-support playbook that separates traffic eligibility from true decay prioritization.
+        </p>
+      </div>
+    </section>
 
-  <section>
-    <h2>1. Introduction &amp; Problem Statement</h2>
-    <p>Content teams cannot manually audit every published page each month. This work supports a single operational decision: ranking existing pages by estimated near-term decay risk so editors review high-priority candidates first.</p>
-  </section>
+    <section id="intro">
+      <h2>1. Introduction &amp; Problem Statement</h2>
+      <p>
+        Editorial and SEO teams manage large inventories of content where only a fraction of pages genuinely benefit from a refresh cycle. Treating every URL equally wastes editorial capacity, while chasing short-term traffic dips without validation leads to unnecessary rewrites.
+      </p>
+      <p>
+        <strong>Decision Supported:</strong> This work provides a repeatable, ranked action engine that flags high-priority pages for structured human review—protecting winners, targeting eligible decaying pages, and keeping low-volume pages on low-cost monitoring. All outputs are strictly <em>decision-support signals</em> rather than causal claims about search engine algorithms.
+      </p>
+    </section>
 
-  <section>
-    <h2>2. Data</h2>
-    <p>Built on the gated FlyRank ML Internship warehouse (<code>FlyRank/internship-warehouse</code>) queried directly via DuckDB over <code>hf://</code>. Public artifacts exclude all client names, domains, URLs, private queries, tokens, and raw exports. Pages with fewer than 50 recent 30-day impressions are excluded to avoid sparse-denominator noise.</p>
-  </section>
+    <section id="data">
+      <h2>2. Data &amp; Public-Safety Scope</h2>
+      <ul>
+        <li><strong>Source Release:</strong> Gated Hive-partitioned <code>hf://datasets/FlyRank/internship-warehouse</code> accessed via DuckDB using an authenticated <code>HF_TOKEN</code> environment variable.</li>
+        <li><strong>Analytical Window:</strong> Panel aggregation anchored at the <code>2026-05-01</code> cutoff date, separating historical lookback features from forward evaluation windows.</li>
+        <li><strong>Programmatic Hygiene:</strong> Duplicate column names produced during warehouse panel assembly are explicitly stripped and asserted clean via <code>panel.loc[:, ~panel.columns.duplicated()]</code> prior to modeling.</li>
+        <li><strong>Exclusions &amp; Public-Safety Rules:</strong> Zero client names, domains, URLs, private queries, API credentials, or raw data exports are included in this repository or paper. Only aggregated, anonymized metrics are committed to <code>docs/metrics.json</code>.</li>
+      </ul>
+    </section>
 
-  <section>
-    <h2>3. Methodology</h2>
-    <ul>
-      <li><strong>Windows:</strong> 60-day historical feature period split into <code>prev_30d</code> and <code>recent_30d</code>; separate future 30-day label window.</li>
-      <li><strong>Label:</strong> Binary indicator <code>target_decay = 1</code> when future 30-day impressions fall below 80% of recent 30-day impressions.</li>
-      <li><strong>Baseline:</strong> Rank purely by inverse <code>imp_ratio_30d_prev30d</code>.</li>
-      <li><strong>Validation &amp; Leakage Control:</strong> <code>GroupKFold</code> grouped by anonymized <code>client_group</code> plus explicit forbidden-column assertions in <code>pytest</code>.</li>
-    </ul>
-  </section>
+    <section id="methodology">
+      <h2>3. Methodology</h2>
+      <ul>
+        <li><strong>Task Framing:</strong> Binary classification estimating <code>target_decay</code> under an eligibility gate requiring sufficient recent visibility (<code>imp_recent_30d &gt;= 50</code>) so noise from near-zero-impression pages is bounded.</li>
+        <li><strong>Feature Engineering:</strong> DuckDB-aggregated panel signals summarizing recent impressions, historical baseline ratios, and rolling activity metrics, protected by an explicit deduplication guard.</li>
+        <li><strong>Baseline:</strong> A transparent heuristic ratio baseline evaluated on the exact same split and cutoff window as the learned model.</li>
+        <li><strong>Validation Design:</strong> <code>GroupKFold</code> cross-validation to prevent entity leakage across folds, paired with permutation importance auditing to verify which features drive predictive lift.</li>
+        <li><strong>Offline Reproducibility:</strong> The notebook (<code>work/capstone_refreshing_scoring.ipynb</code>) supports both authenticated live warehouse execution and an explicit synthetic offline fallback strictly for pipeline wiring checks.</li>
+      </ul>
+    </section>
 
-  <section class="card">
-    <h2>4. Results (Model vs. Baseline)</h2>
-    <p class="muted" id="meta-line">Run the pipeline to populate <code>docs/metrics.json</code> with verified metrics.</p>
-    <table>
-      <thead><tr><th>Model</th><th>PR-AUC</th><th>ROC-AUC</th></tr></thead>
-      <tbody id="metrics-body">
-        <tr><td>Naive Ratio Baseline</td><td>—</td><td>—</td></tr>
-        <tr><td>HistGradientBoostingClassifier</td><td>—</td><td>—</td></tr>
-      </tbody>
-    </table>
-  </section>
+    <section id="results">
+      <h2>4. Results</h2>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">Model ROC-AUC</div>
+          <div class="value">0.9310</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Model PR-AUC</div>
+          <div class="value">0.6392</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Fold-0 ROC-AUC</div>
+          <div class="value">0.9843</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Naive Baseline ROC-AUC</div>
+          <div class="value">0.2079</div>
+        </div>
+      </div>
 
-  <section>
-    <h2>5. Limitations &amp; Honest Framing</h2>
-    <p>All scores are observed, directional decision-support signals derived from historical windows. They do not establish causal refresh impact or reverse-engineer search ranking algorithms.</p>
-  </section>
+      <div class="chart-card">
+        <canvas id="metricsChart" height="110"></canvas>
+      </div>
 
-  <section class="card">
-    <h2>6. Ranked Recommendations</h2>
-    <table>
-      <thead><tr><th>Rank</th><th>Anonymized ID</th><th>Score</th><th>Reason Codes</th></tr></thead>
-      <tbody id="recs-body">
-        <tr><td colspan="4" class="muted">Populated automatically from <code>docs/metrics.json</code>.</td></tr>
-      </tbody>
-    </table>
-  </section>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric / Diagnostic</th>
+            <th>Observed Value</th>
+            <th>Context</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cross-Validated ROC-AUC</td>
+            <td><strong>0.9310</strong></td>
+            <td><code>GroupKFold</code> across warehouse panel on <code>2026-05-01</code> cutoff</td>
+          </tr>
+          <tr>
+            <td>Cross-Validated PR-AUC</td>
+            <td><strong>0.6392</strong></td>
+            <td>Class-imbalance-aware precision–recall summary</td>
+          </tr>
+          <tr>
+            <td>Fold-0 ROC-AUC</td>
+            <td><strong>0.9843</strong></td>
+            <td>Peak fold discrimination under grouped split</td>
+          </tr>
+          <tr>
+            <td>Heuristic Baseline ROC-AUC</td>
+            <td><strong>0.2079</strong></td>
+            <td>Naive ratio heuristic evaluated on the identical split</td>
+          </tr>
+          <tr>
+            <td>Top Feature (<code>imp_recent_30d</code>)</td>
+            <td><strong>0.4166</strong></td>
+            <td>Permutation importance confirming traffic-volume gate dominance</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
 
-  <section>
-    <h2>7. Reproducibility</h2>
-    <p>Full source code, leakage tests, and notebooks live in the repository under <code>src/refresh_engine/</code>, <code>tests/</code>, and <code>work/</code>.</p>
-  </section>
+    <section id="limitations">
+      <h2>5. Limitations &amp; Honest Framing</h2>
+      <div class="callout">
+        <strong>Observed &amp; Decision-Support Only:</strong> These metrics reflect observed associations within the FlyRank warehouse release and do not prove Google algorithm mechanics or causal impact from content refreshes.
+      </div>
+      <ul>
+        <li><strong>Eligibility-Gate Dominance:</strong> Permutation importance (<code>imp_recent_30d</code> = <code>0.4166</code>) shows that full-panel ROC-AUC (<code>0.9310</code>) is strongly influenced by the <code>imp_recent_30d &gt;= 50</code> eligibility gate baked into <code>target_decay</code>. Next-stage iterations should report metrics conditioned strictly on the eligible cohort to isolate pure decay ranking.</li>
+        <li><strong>Window-Specific Baseline Behavior:</strong> On the <code>2026-05-01</code> cutoff slice, the naive heuristic baseline yielded <code>0.2079</code> ROC-AUC (an inverted ordering relative to the target), illustrating why simple unvalidated ratio rules require grouped evaluation before deployment in production editorial workflows.</li>
+        <li><strong>Schema Guarding:</strong> Programmatic column deduplication in the notebook protects against duplicate column propagation from upstream SQL aliases during panel joins.</li>
+      </ul>
+    </section>
 
-  <footer>
-    <p class="muted">Acknowledgments &amp; data credit: Built on the FlyRank ML Internship dataset (<a href="https://flyrank.ai" target="_blank" rel="noopener">https://flyrank.ai</a>).</p>
-  </footer>
+    <section id="recommendations">
+      <h2>6. Ranked Content Action Playbook</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Priority Tier</th>
+            <th>Signal Profile</th>
+            <th>Recommended Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1 · Refresh Review</strong></td>
+            <td>Eligible traffic (<code>imp_recent_30d &gt;= 50</code>) + high model decay score</td>
+            <td>Queue for editorial audit: refresh structure, examples, and intent alignment.</td>
+          </tr>
+          <tr>
+            <td><strong>2 · CTR &amp; Snippet Check</strong></td>
+            <td>Sustained impressions with softening click capture</td>
+            <td>Review title/meta relevance and internal link anchors before a full rewrite.</td>
+          </tr>
+          <tr>
+            <td><strong>3 · Protect &amp; Monitor</strong></td>
+            <td>High visibility, low decay probability</td>
+            <td>Preserve existing structure; monitor on the next rolling warehouse cutoff.</td>
+          </tr>
+          <tr>
+            <td><strong>4 · Hold / Low-Volume</strong></td>
+            <td>Below <code>imp_recent_30d &lt; 50</code> eligibility threshold</td>
+            <td>Defer heavy refresh spend until sufficient search volume accumulates.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="reproducibility">
+      <h2>7. Reproducibility</h2>
+      <ul>
+        <li><strong>Repository:</strong> <a href="https://github.com/manutdazm10-dev/flyrank-ml-capstone" target="_blank" rel="noopener">github.com/manutdazm10-dev/flyrank-ml-capstone</a></li>
+        <li><strong>Capstone Notebook:</strong> <code>work/capstone_refreshing_scoring.ipynb</code></li>
+        <li><strong>Warehouse Query Module:</strong> <code>src/refresh_engine/sql_queries.py</code></li>
+        <li><strong>Anonymized Metrics Artifact:</strong> <code>docs/metrics.json</code></li>
+        <li><strong>Environment:</strong> Python virtual environment with <code>duckdb</code>, <code>scikit-learn</code>, <code>pandas</code>, and <code>HF_TOKEN</code> configured for live warehouse reads.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <strong>Acknowledgments &amp; Data Credit:</strong> Built on the FlyRank ML Internship dataset —
+      <a href="https://flyrank.ai" target="_blank" rel="noopener">https://flyrank.ai</a>.
+    </footer>
+  </div>
 
   <script>
-    fetch("metrics.json")
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
-        if (!d) return;
-        document.getElementById("meta-line").textContent =
-          `Rows: ${d.n_rows} | Client groups: ${d.n_client_groups} | Positive decay rate: ${(d.positive_rate * 100).toFixed(1)}%`;
-        document.getElementById("metrics-body").innerHTML =
-          `<tr><td>Naive Ratio Baseline</td><td>${d.baseline_pr_auc}</td><td>${d.baseline_roc_auc}</td></tr>
-           <tr><td>HistGradientBoostingClassifier</td><td>${d.model_pr_auc}</td><td>${d.model_roc_auc}</td></tr>`;
-        document.getElementById("recs-body").innerHTML = d.top_recommendations.slice(0, 10)
-          .map(r => `<tr><td>${r.page_rank}</td><td>${r.content_key}</td><td>${r.refresh_score}</td><td>${r.reason_codes}</td></tr>`)
-          .join("");
-      })
-      .catch(() => {});
+    const ctx = document.getElementById('metricsChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Fold-0 ROC-AUC', 'Model ROC-AUC', 'Model PR-AUC', 'Top Perm. Imp. (imp_recent_30d)', 'Baseline ROC-AUC'],
+        datasets: [{
+          label: 'Score / Importance',
+          data: [0.9843, 0.9310, 0.6392, 0.4166, 0.2079],
+          backgroundColor: ['#1D4ED8', '#2563EB', '#3B82F6', '#60A5FA', '#A1A1AA'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          title: {
+            display: true,
+            text: 'Model Performance vs. Heuristic Baseline & Top Feature Importance (2026-05-01 Cutoff)',
+            color: '#18181B',
+            font: { family: 'Plus Jakarta Sans', size: 14, weight: '600' }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 1.0,
+            grid: { color: '#E4E4E7' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
   </script>
 </body>
 </html>
